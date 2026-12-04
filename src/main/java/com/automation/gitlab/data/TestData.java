@@ -18,7 +18,7 @@ public final class TestData {
             **bold** _italic_ `code`
             ```java
             System.out.println("hi");
-            ```
+            ```\
             """;
 
     private TestData() {

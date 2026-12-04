@@ -51,20 +51,47 @@ public class GetIssueTests extends BaseApiTest {
     }
 
     @DataProvider
-    public Object[][] malformedIids() {
-        return new Object[][]{{"0"}, {"-1"}, {"abc"}, {"1.5"}};
+    public Object[][] outOfRangeIids() {
+        return new Object[][]{{"0"}, {"-1"}};
     }
 
     /**
-     * Given an IID that is zero, negative, non-numeric or fractional
+     * Given an IID that is zero or negative (well-formed integers that can never be assigned)
      * When it is fetched
-     * Then the API never returns an issue and answers with a client error.
+     * Then the API answers 404 Not Found.
      */
-    @Test(dataProvider = "malformedIids", description = "Reject zero, negative and non-numeric IIDs")
-    public void getWithMalformedIid(String iid) {
-        Response response = issues.get(projectId(), iid);
+    @Test(dataProvider = "outOfRangeIids", description = "Return 404 for zero and negative IIDs")
+    public void getWithOutOfRangeIid(String iid) {
+        assertThat(issues.get(projectId(), iid).statusCode()).isEqualTo(404);
+    }
 
-        assertThat(response.statusCode()).isEqualTo(404);
+    /**
+     * Given an IID that is not a number
+     * When it is fetched
+     * Then the API rejects the request with 400 and names the parameter, instead of a 404.
+     */
+    @Test(description = "Reject a non-numeric IID with 400")
+    public void getWithNonNumericIid() {
+        Response response = issues.get(projectId(), "abc");
+
+        assertThat(response.statusCode()).isEqualTo(400);
+        assertThat(response.asString()).contains("issue_iid is invalid");
+    }
+
+    /**
+     * Given an existing issue
+     * When it is fetched with a fractional IID such as {@code 7.5}
+     * Then GitLab truncates the value to the integer part and returns issue 7. Pins down
+     * observed (lenient) parameter coercion rather than a 400.
+     */
+    @Test(description = "A fractional IID is truncated to its integer part")
+    public void fractionalIidIsTruncated() {
+        Issue created = createIssue("Fractional");
+
+        Response response = issues.get(projectId(), created.iid() + ".5");
+
+        assertThat(response.statusCode()).isEqualTo(200);
+        assertThat(response.as(Issue.class).id()).isEqualTo(created.id());
     }
 
     /**
@@ -75,9 +102,8 @@ public class GetIssueTests extends BaseApiTest {
     @Test(description = "Fetch an issue using the URL-encoded project path")
     public void getIssueByProjectPath() {
         Issue created = createIssue("By path");
-        String encodedPath = created.webUrl().replaceFirst("^https?://[^/]+/", "").replaceFirst("/-/issues/.*$", "");
 
-        Response response = issues.get(encodedPath, created.iid());
+        Response response = issues.getByProjectPath(projectPath(), created.iid());
 
         assertThat(response.statusCode()).isEqualTo(200);
         assertThat(response.as(Issue.class).id()).isEqualTo(created.id());

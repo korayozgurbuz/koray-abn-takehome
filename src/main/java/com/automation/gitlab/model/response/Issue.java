@@ -21,6 +21,7 @@ public record Issue(
         LocalDate dueDate,
         IssueType issueType,
         User author,
+        List<User> assignees,
         User closedBy,
         OffsetDateTime createdAt,
         OffsetDateTime updatedAt,

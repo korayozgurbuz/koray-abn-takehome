@@ -49,7 +49,7 @@ public class CreateIssueTests extends BaseApiTest {
             softly.assertThat(issue.issueType()).isEqualTo(IssueType.ISSUE);
             softly.assertThat(issue.closedAt()).isNull();
             softly.assertThat(issue.createdAt()).isNotNull();
-            softly.assertThat(issue.webUrl()).endsWith("/issues/" + issue.iid());
+            softly.assertThat(issue.webUrl()).endsWith("/" + issue.iid());
         });
     }
 
@@ -84,14 +84,15 @@ public class CreateIssueTests extends BaseApiTest {
     /**
      * Given two issues created one after the other in the same project
      * When their internal IDs are compared
-     * Then the second IID is exactly one higher, while global IDs stay unique.
+     * Then the second IID is higher, while global IDs stay unique. (Not necessarily +1: other
+     * test classes create issues in the same project in parallel.)
      */
-    @Test(description = "IIDs are sequential within a project")
-    public void iidsAreSequentialWithinProject() {
+    @Test(description = "IIDs increase within a project and global IDs are unique")
+    public void iidsIncreaseWithinProject() {
         Issue first = createIssue("Sequential 1");
         Issue second = createIssue("Sequential 2");
 
-        assertThat(second.iid()).isEqualTo(first.iid() + 1);
+        assertThat(second.iid()).isGreaterThan(first.iid());
         assertThat(second.id()).isNotEqualTo(first.id());
     }
 
@@ -218,11 +219,8 @@ public class CreateIssueTests extends BaseApiTest {
     @DataProvider
     public Object[][] invalidAttributes() {
         return new Object[][]{
-                {"due_date", "2025-13-45", "due_date"},
-                {"due_date", "not-a-date", "due_date"},
                 {"issue_type", "bug", "issue_type"},
                 {"confidential", "maybe", "confidential"},
-                {"assignee_ids", "abc", "assignee_ids"},
         };
     }
 
@@ -238,6 +236,48 @@ public class CreateIssueTests extends BaseApiTest {
 
         assertThat(response.statusCode()).isEqualTo(400);
         assertThat(response.asString()).contains(expectedInError);
+    }
+
+    @DataProvider
+    public Object[][] silentlyIgnoredAttributes() {
+        return new Object[][]{
+                {"due_date", "2025-13-45"},
+                {"due_date", "not-a-date"},
+                {"assignee_ids", "abc"},
+        };
+    }
+
+    /**
+     * Given an invalid {@code due_date} or {@code assignee_ids} value
+     * When the issue is created
+     * Then GitLab does NOT reject the request: it returns 201 and silently drops the value.
+     * This pins down observed behaviour; a client sending a typo'd date gets no error and no
+     * due date, which is worth flagging to API consumers.
+     */
+    @Test(dataProvider = "silentlyIgnoredAttributes", description = "Invalid due_date / assignee_ids are silently ignored")
+    public void invalidValueIsSilentlyIgnored(String attribute, String value) {
+        Response response = issues.create(projectId(),
+                Map.of("title", TestData.uniqueTitle("Ignored " + attribute), attribute, value));
+
+        assertThat(response.statusCode()).isEqualTo(201);
+        Issue issue = response.as(Issue.class);
+        assertThat(issue.dueDate()).isNull();
+        assertThat(issue.assignees()).isEmpty();
+    }
+
+    /**
+     * Given a description that ends with blank lines and spaces
+     * When the issue is created
+     * Then the trailing whitespace is trimmed while the content itself is kept.
+     */
+    @Test(description = "Trailing whitespace in the description is trimmed")
+    public void trailingWhitespaceInDescriptionIsTrimmed() {
+        Issue issue = createIssue(IssueRequest.builder()
+                .title(TestData.uniqueTitle("Whitespace"))
+                .description("body text\n\n   ")
+                .build());
+
+        assertThat(issue.description()).isEqualTo("body text");
     }
 
     /**

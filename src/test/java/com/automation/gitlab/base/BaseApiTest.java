@@ -50,6 +50,11 @@ public abstract class BaseApiTest {
         return sandbox.id();
     }
 
+    /** Project path ({@code namespace/project}), an alternative to the numeric ID. */
+    protected String projectPath() {
+        return sandbox.pathWithNamespace();
+    }
+
     protected User currentUser() {
         return currentUser;
     }

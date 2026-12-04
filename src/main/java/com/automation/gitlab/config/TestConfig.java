@@ -24,7 +24,8 @@ public final class TestConfig {
     /** Personal access token or OAuth2 access token with the {@code api} scope. */
     public static String token() {
         return read("GITLAB_TOKEN").orElseThrow(() -> new IllegalStateException(
-                "GITLAB_TOKEN is not set. Export a GitLab access token with the 'api' scope before running the tests."));
+                "GITLAB_TOKEN is not set. Create a GitLab personal access token with the 'api' scope and expose it "
+                        + "as the GITLAB_TOKEN environment variable (see 'Running the tests' in README.md)."));
     }
 
     private static Optional<String> read(String key) {
