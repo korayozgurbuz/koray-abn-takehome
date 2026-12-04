@@ -31,21 +31,18 @@ jobs:
           java-version: "17"
           cache: maven
 
+      # verify = run the suite, build the HTML report (even on failures), then fail on failures
       - name: Run tests
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
-        run: mvn -B test
+        run: mvn -B verify
 
-      - name: Build Allure report
-        if: always()
-        run: mvn -B allure:report
-
-      - name: Upload Allure report
+      - name: Upload test report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: allure-report
-          path: target/site/allure-maven-plugin
+          name: test-report
+          path: test-reports/
           retention-days: 14
 
       - name: Publish test summary
@@ -53,5 +50,5 @@ jobs:
         uses: dorny/test-reporter@v1
         with:
           name: TestNG results
-          path: target/surefire-reports/junitreports/*.xml
+          path: target/failsafe-reports/junitreports/*.xml
           reporter: java-junit

@@ -43,15 +43,19 @@ repository.
 
 ```bash
 export GITLAB_TOKEN=<your-token>
-mvn test
+mvn verify
 ```
 
 Run a single class or test:
 
 ```bash
-mvn test -Dtest=CreateIssueTests
-mvn test -Dtest='CreateIssueTests#rejectTitleOverMaxLength'
+mvn verify -Dit.test=CreateIssueTests
+mvn verify -Dit.test='CreateIssueTests#rejectTitleOverMaxLength'
 ```
+
+The suite calls a live API, so it runs in Maven's integration-test phase (failsafe) rather
+than as unit tests: `mvn verify` runs the tests, writes the report, and only then fails the
+build if a test failed.
 
 **IntelliJ IDEA**
 
@@ -68,19 +72,25 @@ Optionally, `GITLAB_BASE_URL` points the suite at a self-managed GitLab instance
 
 ### 3. Report
 
-```bash
-mvn allure:serve
+Every `mvn verify` writes a self-contained Allure report to a new timestamped folder (UTC),
+including runs with failing tests:
+
+```
+test-reports/
+├── 2026-12-04_19-21-57/index.html
+└── 2026-12-04_20-05-12/index.html
 ```
 
-The report shows each test with its description and the full HTTP request and response. The
-`Authorization` header is masked.
+Open `index.html` directly in a browser; no server is needed. The report shows each test with
+its description and the full HTTP request and response. The `Authorization` header is masked.
+`test-reports/` is git-ignored.
 
 ## Continuous integration
 
 [`.github/workflows/api-tests.yml`](.github/workflows/api-tests.yml) runs the suite on every push
 to `main`, on pull requests, on weekday mornings (to catch API changes without a commit) and on
-demand. It publishes the results as a check run, and uploads the Allure report as a build artifact
-(*Actions → run → Artifacts → allure-report*).
+demand. It publishes the results as a check run, and uploads the HTML report as a build artifact
+(*Actions → run → Artifacts → test-report*).
 
 To use it in a fork, add the token as the repository secret `GITLAB_TOKEN` under
 *Settings → Secrets and variables → Actions*.
