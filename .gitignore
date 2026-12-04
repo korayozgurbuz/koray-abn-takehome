@@ -1,0 +1,28 @@
+# Maven
+target/
+dependency-reduced-pom.xml
+.mvn/wrapper/maven-wrapper.jar
+
+# Java
+*.class
+*.log
+hs_err_pid*
+
+# Test reports (allure-results lands here if run outside Maven)
+allure-results/
+allure-report/
+
+# IntelliJ
+.idea/
+*.iml
+*.iws
+out/
+
+# VS Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Local secrets
+.env

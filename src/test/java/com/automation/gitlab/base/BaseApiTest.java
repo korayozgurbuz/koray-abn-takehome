@@ -1,0 +1,65 @@
+package com.automation.gitlab.base;
+
+import com.automation.gitlab.client.IssuesClient;
+import com.automation.gitlab.client.ProjectsClient;
+import com.automation.gitlab.data.TestData;
+import com.automation.gitlab.model.request.IssueRequest;
+import com.automation.gitlab.model.response.Issue;
+import com.automation.gitlab.model.response.Project;
+import com.automation.gitlab.model.response.User;
+import org.testng.annotations.AfterSuite;
+import org.testng.annotations.BeforeClass;
+import org.testng.annotations.BeforeSuite;
+
+/**
+ * Parent of every test class.
+ *
+ * <p>Once per run it creates a private sandbox project, so tests never touch real data and
+ * every run starts from an empty issue tracker. The project (and all issues in it) is deleted
+ * after the suite. Tests that list issues isolate themselves with a unique label.
+ */
+public abstract class BaseApiTest {
+
+    private static final ProjectsClient PROJECTS = new ProjectsClient();
+
+    private static Project sandbox;
+    private static User currentUser;
+
+    protected IssuesClient issues;
+
+    @BeforeSuite(alwaysRun = true)
+    public void createSandboxProject() {
+        currentUser = PROJECTS.currentUser();
+        sandbox = PROJECTS.createPrivateProject("issues-api-tests-" + TestData.uniqueSuffix());
+    }
+
+    /** Built here rather than in a field initialiser so a missing token fails the suite setup, not class loading. */
+    @BeforeClass(alwaysRun = true)
+    public void createClients() {
+        issues = new IssuesClient();
+    }
+
+    @AfterSuite(alwaysRun = true)
+    public void deleteSandboxProject() {
+        if (sandbox != null) {
+            PROJECTS.deleteProject(sandbox.id());
+        }
+    }
+
+    protected long projectId() {
+        return sandbox.id();
+    }
+
+    protected User currentUser() {
+        return currentUser;
+    }
+
+    /** Creates an issue with just a unique title. */
+    protected Issue createIssue(String titlePrefix) {
+        return createIssue(IssueRequest.builder().title(TestData.uniqueTitle(titlePrefix)).build());
+    }
+
+    protected Issue createIssue(IssueRequest request) {
+        return issues.createOrFail(projectId(), request);
+    }
+}
