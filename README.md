@@ -1,10 +1,6 @@
 # GitLab Issues API – Test Automation
 
 [![API Tests](https://github.com/korayozgurbuz/koray-abn-takehome/actions/workflows/api-tests.yml/badge.svg)](https://github.com/korayozgurbuz/koray-abn-takehome/actions/workflows/api-tests.yml)
-[![Allure report](https://img.shields.io/badge/report-Allure-orange)](https://korayozgurbuz.github.io/koray-abn-takehome/)
-
-**[Latest test report](https://korayozgurbuz.github.io/koray-abn-takehome/)**: results of the most recent run on
-`main`, with the HTTP request and response of every test.
 
 Automated backend tests for the [GitLab Issues REST API](https://docs.gitlab.com/api/issues/),
 covering CRUD operations, filtering and pagination, input validation, boundary values, unusual
@@ -83,12 +79,11 @@ The report shows each test with its description and the full HTTP request and re
 
 [`.github/workflows/api-tests.yml`](.github/workflows/api-tests.yml) runs the suite on every push
 to `main`, on pull requests, on weekday mornings (to catch API changes without a commit) and on
-demand. It publishes the results as a check run, uploads the Allure report as a build artifact
-and deploys the report from `main` to [GitHub Pages](https://korayozgurbuz.github.io/koray-abn-takehome/).
+demand. It publishes the results as a check run, and uploads the Allure report as a build artifact
+(*Actions → run → Artifacts → allure-report*).
 
 To use it in a fork, add the token as the repository secret `GITLAB_TOKEN` under
-*Settings → Secrets and variables → Actions*, and set *Settings → Pages → Source* to
-*GitHub Actions*.
+*Settings → Secrets and variables → Actions*.
 
 ## Project structure
 
