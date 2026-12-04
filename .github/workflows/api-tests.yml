@@ -10,7 +10,6 @@ on:
 
 permissions:
   contents: read
-  checks: write # test summary as a check run
 
 concurrency:
   group: api-tests-${{ github.ref }}
@@ -20,6 +19,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      checks: write # test summary as a check run
     steps:
       - uses: actions/checkout@v4
 
@@ -46,6 +48,12 @@ jobs:
           path: target/site/allure-maven-plugin
           retention-days: 14
 
+      - name: Prepare report for GitHub Pages
+        if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: target/site/allure-maven-plugin
+
       - name: Publish test summary
         if: always()
         uses: dorny/test-reporter@v1
@@ -53,3 +61,19 @@ jobs:
           name: TestNG results
           path: target/surefire-reports/junitreports/*.xml
           reporter: java-junit
+
+  # Publishes the latest Allure report from main, including failed runs, so the results can be
+  # browsed without running the suite locally.
+  publish-report:
+    needs: test
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
