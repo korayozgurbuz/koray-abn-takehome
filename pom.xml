@@ -171,7 +171,7 @@
                 <configuration>
                     <reportVersion>${allure.version}</reportVersion>
                     <resultsDirectory>${project.build.directory}/allure-results</resultsDirectory>
-                    <!-- One self-contained index.html that opens straight from disk, no web server needed -->
+                    <!-- One self-contained HTML file that opens straight from disk, no web server needed -->
                     <singleFile>true</singleFile>
                     <reportDirectory>${project.basedir}/test-reports/${maven.build.timestamp}</reportDirectory>
                 </configuration>
@@ -182,6 +182,34 @@
                         <goals>
                             <goal>report</goal>
                         </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Leaves a single "Test Results.html" in the report folder; the rest is Maven site boilerplate -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>rename-report</id>
+                        <phase>post-integration-test</phase>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                        <configuration>
+                            <target>
+                                <property name="report.dir" value="${project.basedir}/test-reports/${maven.build.timestamp}"/>
+                                <move file="${report.dir}/index.html" tofile="${report.dir}/Test Results.html"/>
+                                <delete file="${report.dir}/allure-maven.html"/>
+                                <delete dir="${report.dir}/css"/>
+                                <delete dir="${report.dir}/fonts"/>
+                                <delete dir="${report.dir}/images"/>
+                                <delete dir="${report.dir}/img"/>
+                                <delete dir="${report.dir}/js"/>
+                            </target>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>

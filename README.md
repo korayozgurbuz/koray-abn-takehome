@@ -113,11 +113,11 @@ including runs with failing tests:
 
 ```
 test-reports/
-├── 2026-12-04_19-21-57/index.html
-└── 2026-12-04_20-05-12/index.html
+├── 2026-12-04_19-21-57/Test Results.html
+└── 2026-12-04_20-05-12/Test Results.html
 ```
 
-Open `index.html` directly in a browser; no server is needed. The report shows each test with
+Open `Test Results.html` directly in a browser; no server is needed. The report shows each test with
 its description and the full HTTP request and response. The `Authorization` header is masked.
 `test-reports/` is git-ignored.
 
