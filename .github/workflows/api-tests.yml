@@ -48,8 +48,9 @@ jobs:
 
       - name: Publish test summary
         if: always()
-        uses: dorny/test-reporter@v1
+        uses: dorny/test-reporter@v3
         with:
           name: TestNG results
           path: target/failsafe-reports/junitreports/*.xml
           reporter: java-junit
+          list-suites: none
