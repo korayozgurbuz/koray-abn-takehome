@@ -110,13 +110,13 @@ Optionally, `GITLAB_BASE_URL` points the suite at a self-managed GitLab instance
 
 ### 3. Report
 
-Every `mvn verify` writes a self-contained Allure report to a new timestamped folder (UTC),
-including runs with failing tests. For example, after two runs:
+Every `mvn verify` writes a self-contained Allure report to `test-reports/`, named with the
+run's timestamp (UTC), including runs with failing tests. For example, after two runs:
 
 ```
 test-reports/
-├── 2026-12-04_19-21-57/Test Results 2026-12-04_19-21-57.html
-└── 2026-12-04_20-05-12/Test Results 2026-12-04_20-05-12.html
+├── Test Results 2026-12-04_19-21-57.html
+└── Test Results 2026-12-04_20-05-12.html
 ```
 
 Open the `Test Results <timestamp>.html` file directly in a browser; no server is needed. The

@@ -43,7 +43,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           # Uploaded as-is (no zip); the artifact is named after the file
-          path: test-reports/*/Test Results *.html
+          path: test-reports/Test Results *.html
           archive: false
           retention-days: 14
 
