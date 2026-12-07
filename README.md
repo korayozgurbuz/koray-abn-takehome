@@ -109,16 +109,17 @@ Optionally, `GITLAB_BASE_URL` points the suite at a self-managed GitLab instance
 ### 3. Report
 
 Every `mvn verify` writes a self-contained Allure report to a new timestamped folder (UTC),
-including runs with failing tests:
+including runs with failing tests. For example, after two runs:
 
 ```
 test-reports/
-├── 2026-12-04_19-21-57/Test Results.html
-└── 2026-12-04_20-05-12/Test Results.html
+├── 2026-12-04_19-21-57/Test Results 2026-12-04_19-21-57.html
+└── 2026-12-04_20-05-12/Test Results 2026-12-04_20-05-12.html
 ```
 
-Open `Test Results.html` directly in a browser; no server is needed. The report shows each test with
-its description and the full HTTP request and response. The `Authorization` header is masked.
+Open the `Test Results <timestamp>.html` file directly in a browser; no server is needed. The
+report shows each test with its description and the full HTTP request and response. The
+`Authorization` header is masked.
 `test-reports/` is git-ignored.
 
 ## Continuous integration
@@ -126,7 +127,7 @@ its description and the full HTTP request and response. The `Authorization` head
 [`.github/workflows/api-tests.yml`](.github/workflows/api-tests.yml) runs the suite on every push
 to `main`, on pull requests, on weekday mornings (to catch API changes without a commit) and on
 demand. It publishes the results as a check run, and uploads the HTML report as a build artifact
-(*Actions → run → Artifacts → test-report*).
+(*Actions → run → Artifacts → Test Results <timestamp>.html*).
 
 To use it in a fork, add the token as the repository secret `GITLAB_TOKEN` under
 *Settings → Secrets and variables → Actions*.

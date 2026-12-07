@@ -186,7 +186,7 @@
                 </executions>
             </plugin>
 
-            <!-- Leaves a single "Test Results.html" in the report folder; the rest is Maven site boilerplate -->
+            <!-- Leaves a single "Test Results <timestamp>.html" in the report folder; the rest is Maven site boilerplate -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
@@ -201,7 +201,7 @@
                         <configuration>
                             <target>
                                 <property name="report.dir" value="${project.basedir}/test-reports/${maven.build.timestamp}"/>
-                                <move file="${report.dir}/index.html" tofile="${report.dir}/Test Results.html"/>
+                                <move file="${report.dir}/index.html" tofile="${report.dir}/Test Results ${maven.build.timestamp}.html"/>
                                 <delete file="${report.dir}/allure-maven.html"/>
                                 <delete dir="${report.dir}/css"/>
                                 <delete dir="${report.dir}/fonts"/>
