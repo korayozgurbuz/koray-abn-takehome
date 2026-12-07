@@ -23,16 +23,52 @@ raw HTTP requests to `gitlab.com/api/v4` with REST Assured. No GitLab client lib
 
 ## Running the tests
 
-### 1. Create a GitLab token
+### 1. Get a GitLab token
 
-1. Sign in to [gitlab.com](https://gitlab.com) (a free account is enough).
-2. Open **User settings → Access tokens**
-   ([direct link](https://gitlab.com/-/user_settings/personal_access_tokens)) and generate a
-   **legacy** personal access token with the **`api`** scope.
+The suite sends the token as `Authorization: Bearer <token>`, which GitLab accepts for both
+**OAuth2 access tokens** and **personal access tokens**. The suite has been run with both.
+Either one needs the **`api`** scope.
 
 The suite creates its own private sandbox project on every run and deletes it at the end, so it
-never touches existing projects. A fine-grained token cannot be used because it can only be
-scoped to projects that already exist.
+never touches existing projects.
+
+**Option A: OAuth2 access token** (authorization code flow with PKCE)
+
+1. Register an application under **User settings → Applications**
+   ([direct link](https://gitlab.com/-/user_settings/applications)): redirect URI
+   `http://localhost:8765/callback`, **Confidential** unchecked (PKCE replaces the client
+   secret), scope `api`. Note the *Application ID*.
+2. Create a PKCE verifier and challenge, then open the authorization URL in a browser:
+
+   ```bash
+   CLIENT_ID=<application-id>
+   VERIFIER=$(openssl rand -base64 48 | tr -d '=+/' | cut -c1-64)
+   CHALLENGE=$(printf %s "$VERIFIER" | openssl dgst -sha256 -binary | openssl base64 | tr '+/' '-_' | tr -d '=')
+   echo "https://gitlab.com/oauth/authorize?client_id=$CLIENT_ID&redirect_uri=http%3A%2F%2Flocalhost%3A8765%2Fcallback&response_type=code&scope=api&state=xyz&code_challenge=$CHALLENGE&code_challenge_method=S256"
+   ```
+
+3. After you click **Authorize**, the browser is sent to
+   `http://localhost:8765/callback?code=...&state=xyz`. Nothing listens on that port, so the page
+   shows an error, but the `code` is in the address bar. Exchange it for a token:
+
+   ```bash
+   curl -s -X POST https://gitlab.com/oauth/token \
+     -d client_id=$CLIENT_ID -d code=<code> -d grant_type=authorization_code \
+     -d redirect_uri=http://localhost:8765/callback -d code_verifier=$VERIFIER
+   ```
+
+   Use `access_token` from the response. It is valid for 2 hours; `refresh_token` can be
+   exchanged for a new one (`grant_type=refresh_token`).
+
+**Option B: personal access token** (quicker for local runs)
+
+Open **User settings → Access tokens**
+([direct link](https://gitlab.com/-/user_settings/personal_access_tokens)) and generate a
+**legacy** token with the `api` scope. A fine-grained token does not work here: it can only be
+scoped to projects that already exist, and the sandbox project is created at run time.
+
+For CI, a personal access token is the practical choice because it does not expire every two
+hours.
 
 ### 2. Run
 
