@@ -31,6 +31,7 @@ public abstract class BaseApiTest {
     public void createSandboxProject() {
         currentUser = PROJECTS.currentUser();
         sandbox = PROJECTS.createPrivateProject("issues-api-tests-" + TestData.uniqueSuffix());
+        PROJECTS.awaitReadable(sandbox.id());
     }
 
     /** Built here rather than in a field initialiser so a missing token fails the suite setup, not class loading. */
