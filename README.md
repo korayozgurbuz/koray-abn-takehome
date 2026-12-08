@@ -31,6 +31,7 @@ Either one needs the **`api`** scope.
 
 The suite creates its own private test project on every run and schedules it for deletion at
 the end (GitLab removes it after a retention period), so it never touches existing projects.
+Once a project is scheduled for deletion, GitLab sends the token owner an email about it.
 
 **Option A: OAuth2 access token** (authorization code flow with PKCE)
 
