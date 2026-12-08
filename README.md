@@ -183,7 +183,8 @@ the report.
   too-long title (original kept), unknown issue.
 - **Delete:** 204 then 404 on read, removed from list results, double delete, unknown issue,
   IIDs not reused.
-- **Auth:** missing token, invalid token, no information leak about private projects (404).
+- **Auth:** missing token, invalid token, no information leak about private projects (reads 404,
+  writes 401, the same as for a project that does not exist).
 
 ## Observations about the API
 
@@ -198,7 +199,7 @@ change on GitLab's side is detected.
 | IID `7.5` | truncated to `7`; returns issue 7 |
 | Description with trailing blank lines/spaces | trailing whitespace is trimmed |
 | `per_page=1000` | capped at 100 without an error |
-| Anonymous request to a private project | `404`, so the project's existence is not revealed |
+| Anonymous request to a private project | reads `404`, writes `401`, the same as for a project that does not exist, so its existence is not revealed |
 | `web_url` of an issue | now points to `/-/work_items/:iid` rather than `/-/issues/:iid` |
 
 The first two are the most notable: a client with a typo in a date gets a successful response

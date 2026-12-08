@@ -71,7 +71,8 @@ public class DeleteIssueTests extends BaseApiTest {
     /**
      * Given an issue that has been deleted
      * When a new issue is created
-     * Then the deleted IID is not reused; the new issue gets the next IID.
+     * Then the deleted IID is not reused; the new issue gets a higher one (not necessarily the next,
+     * because other test classes create issues in the same project in parallel).
      */
     @Test(description = "Deleted IIDs are not reused")
     public void deletedIidIsNotReused() {

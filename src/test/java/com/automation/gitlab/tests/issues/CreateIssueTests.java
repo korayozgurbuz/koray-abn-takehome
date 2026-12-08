@@ -49,7 +49,7 @@ public class CreateIssueTests extends BaseApiTest {
             softly.assertThat(issue.issueType()).isEqualTo(IssueType.ISSUE);
             softly.assertThat(issue.closedAt()).isNull();
             softly.assertThat(issue.createdAt()).isNotNull();
-            softly.assertThat(issue.webUrl()).endsWith("/" + issue.iid());
+            softly.assertThat(issue.webUrl()).endsWith("/-/work_items/" + issue.iid());
         });
     }
 

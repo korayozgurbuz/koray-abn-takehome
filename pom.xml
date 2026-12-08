@@ -21,7 +21,7 @@
         <assertj.version>3.26.3</assertj.version>
         <allure.version>2.29.0</allure.version>
         <slf4j.version>2.0.16</slf4j.version>
-        <!-- Folder name of each run's report under test-reports/ (UTC) -->
+        <!-- Timestamp in each report's file name, test-reports/Test Results <timestamp>.html (UTC) -->
         <maven.build.timestamp.format>yyyy-MM-dd_HH-mm-ss</maven.build.timestamp.format>
     </properties>
 
@@ -110,7 +110,7 @@
               and only then fail the build:
                 pre-integration-test   delete results of the previous run
                 integration-test       run the suite (failures are recorded, build continues)
-                post-integration-test  generate the HTML report into test-reports/<timestamp>/
+                post-integration-test  generate the HTML report as test-reports/Test Results <timestamp>.html
                 verify                 fail the build if any test failed
             -->
             <plugin>

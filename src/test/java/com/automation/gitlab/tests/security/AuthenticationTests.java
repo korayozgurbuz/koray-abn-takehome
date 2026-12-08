@@ -48,17 +48,19 @@ public class AuthenticationTests extends BaseApiTest {
     /**
      * Given an existing issue in a private project
      * When it is read, updated or deleted without credentials
-     * Then the API answers 404, so it does not even reveal that the project or issue exists.
+     * Then reads answer 404 and writes answer 401, exactly as for a project that does not exist,
+     * so the response does not reveal that the project or issue exists, and the issue is unchanged.
      */
-    @Test(description = "Anonymous access to a private project's issue reveals nothing (404)")
+    @Test(description = "Anonymous access to a private project's issue reveals nothing (reads 404, writes 401)")
     public void anonymousAccessToPrivateIssue() {
         Issue issue = createIssue("Private");
+        IssueRequest change = IssueRequest.builder().title("x").build();
 
         assertThat(anonymous.get(projectId(), issue.iid()).statusCode()).isEqualTo(404);
         assertThat(anonymous.list(projectId(), Map.of()).statusCode()).isEqualTo(404);
-        assertThat(anonymous.update(projectId(), issue.iid(), IssueRequest.builder().title("x").build()).statusCode())
-                .isIn(401, 404);
-        assertThat(anonymous.delete(projectId(), issue.iid()).statusCode()).isIn(401, 404);
-        assertThat(issues.get(projectId(), issue.iid()).statusCode()).isEqualTo(200);
+        assertThat(anonymous.update(projectId(), issue.iid(), change).statusCode()).isEqualTo(401);
+        assertThat(anonymous.delete(projectId(), issue.iid()).statusCode()).isEqualTo(401);
+        assertThat(anonymous.update(Long.MAX_VALUE, 1, change).statusCode()).isEqualTo(401);
+        assertThat(issues.get(projectId(), issue.iid()).as(Issue.class).title()).isEqualTo(issue.title());
     }
 }
