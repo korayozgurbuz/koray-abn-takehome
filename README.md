@@ -29,8 +29,8 @@ The suite sends the token as `Authorization: Bearer <token>`, which GitLab accep
 **OAuth2 access tokens** and **personal access tokens**. The suite has been run with both.
 Either one needs the **`api`** scope.
 
-The suite creates its own private sandbox project on every run and deletes it at the end, so it
-never touches existing projects.
+The suite creates its own private sandbox project on every run and schedules it for deletion at
+the end (GitLab removes it after a retention period), so it never touches existing projects.
 
 **Option A: OAuth2 access token** (authorization code flow with PKCE)
 
@@ -150,7 +150,7 @@ src/main/java/com/automation/gitlab      framework: reusable, no assertions
 └── data/TestData                        unique names, boundary strings, injection/unicode payloads
 
 src/test/java/com/automation/gitlab      tests
-├── base/BaseApiTest                     creates and deletes the sandbox project once per run
+├── base/BaseApiTest                     creates the sandbox project once per run, schedules its deletion
 ├── tests/issues/
 │   ├── CreateIssueTests                 POST
 │   ├── GetIssueTests                    GET single issue
@@ -207,9 +207,9 @@ and silently loses data.
 
 ## Design decisions
 
-- **Sandbox project per run.** Tests are independent of any pre-existing data and leave nothing
-  behind. List tests tag their issues with a unique label, so they stay correct while other test
-  classes run in parallel against the same project.
+- **Sandbox project per run.** Tests are independent of any pre-existing data. List tests tag
+  their issues with a unique label, so they stay correct while other test classes run in parallel
+  against the same project.
 - **Clients return raw responses.** The framework layer never asserts; each test decides what it
   checks (status, headers, body). Negative tests send raw maps so that values of the wrong type
   can be sent without weakening the typed request model.

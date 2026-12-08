@@ -15,8 +15,8 @@ import org.testng.annotations.BeforeSuite;
  * Parent of every test class.
  *
  * <p>Once per run it creates a private sandbox project, so tests never touch real data and
- * every run starts from an empty issue tracker. The project (and all issues in it) is deleted
- * after the suite. Tests that list issues isolate themselves with a unique label.
+ * every run starts from an empty issue tracker. After the suite the project (and all issues in
+ * it) is scheduled for deletion. Tests that list issues isolate themselves with a unique label.
  */
 public abstract class BaseApiTest {
 
