@@ -115,8 +115,8 @@ run's timestamp (UTC), including runs with failing tests. For example, after two
 
 ```
 test-reports/
-├── Test Results 2026-12-04_19-21-57.html
-└── Test Results 2026-12-04_20-05-12.html
+├── Test Results 2026-12-07_15-40-42.html
+└── Test Results 2026-12-07_16-13-30.html
 ```
 
 Open the `Test Results <timestamp>.html` file directly in a browser; no server is needed. The
