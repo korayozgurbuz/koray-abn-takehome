@@ -47,6 +47,7 @@ the end (GitLab removes it after a retention period), so it never touches existi
    echo "https://gitlab.com/oauth/authorize?client_id=$CLIENT_ID&redirect_uri=http%3A%2F%2Flocalhost%3A8765%2Fcallback&response_type=code&scope=api&state=xyz&code_challenge=$CHALLENGE&code_challenge_method=S256"
    ```
 
+
 3. After you click **Authorize**, the browser is sent to
    `http://localhost:8765/callback?code=...&state=xyz`. Nothing listens on that port, so the page
    shows an error, but the `code` is in the address bar. Exchange it for a token:
@@ -99,10 +100,8 @@ build if a test failed.
 
 1. Open the project folder; IntelliJ imports it as a Maven project. Select a Java 17 SDK under
    *File → Project Structure*.
-2. Provide the token in one of two ways:
-   - start IntelliJ from a terminal where `GITLAB_TOKEN` is exported, so every run inherits it; or
-   - add `GITLAB_TOKEN=<your-token>` under *Run → Edit Configurations → Edit configuration
-     templates → TestNG → Environment variables* (applies to every new TestNG run).
+2. Add `GITLAB_TOKEN=<your-token>` under *Run → Edit Configurations → Edit configuration
+   templates → TestNG → Environment variables* (applies to every new TestNG run).
 3. Run any test class, method, or `src/test/resources/testng.xml` with the gutter ▶ icon.
 
 Optionally, `GITLAB_BASE_URL` points the suite at a self-managed GitLab instance
