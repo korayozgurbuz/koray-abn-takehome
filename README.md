@@ -29,7 +29,7 @@ The suite sends the token as `Authorization: Bearer <token>`, which GitLab accep
 **OAuth2 access tokens** and **personal access tokens**. The suite has been run with both.
 Either one needs the **`api`** scope.
 
-The suite creates its own private sandbox project on every run and schedules it for deletion at
+The suite creates its own private test project on every run and schedules it for deletion at
 the end (GitLab removes it after a retention period), so it never touches existing projects.
 
 **Option A: OAuth2 access token** (authorization code flow with PKCE)
@@ -66,7 +66,7 @@ the end (GitLab removes it after a retention period), so it never touches existi
 Open **User settings → Access tokens**
 ([direct link](https://gitlab.com/-/user_settings/personal_access_tokens)) and generate a
 **legacy** token with the `api` scope. A fine-grained token does not work here: it can only be
-scoped to projects that already exist, and the sandbox project is created at run time.
+scoped to projects that already exist, and the test project is created at run time.
 
 For CI, a personal access token is the practical choice because it does not expire every two
 hours.
@@ -141,7 +141,7 @@ src/main/java/com/automation/gitlab      framework: reusable, no assertions
 ├── client/
 │   ├── RequestSpecs                     shared spec: JSON mapper, Allure filter, masked auth header
 │   ├── IssuesClient                     one method per endpoint, returns the raw Response
-│   ├── ProjectsClient                   sandbox project setup/teardown, current user
+│   ├── ProjectsClient                   test project setup/teardown, current user
 │   └── RateLimitRetry                   waits for Retry-After on HTTP 429
 ├── model/request/IssueRequest           builder; null fields are not sent
 ├── model/response/                      Issue, User, Project (Java records)
@@ -149,7 +149,7 @@ src/main/java/com/automation/gitlab      framework: reusable, no assertions
 └── data/TestData                        unique names, boundary strings, injection/unicode payloads
 
 src/test/java/com/automation/gitlab      tests
-├── base/BaseApiTest                     creates the sandbox project once per run, schedules its deletion
+├── base/BaseApiTest                     creates the test project once per run, schedules its deletion
 ├── tests/issues/
 │   ├── CreateIssueTests                 POST
 │   ├── GetIssueTests                    GET single issue
@@ -206,7 +206,7 @@ and silently loses data.
 
 ## Design decisions
 
-- **Sandbox project per run.** Tests are independent of any pre-existing data. List tests tag
+- **Fresh test project per run.** Tests are independent of any pre-existing data. List tests tag
   their issues with a unique label, so they stay correct while other test classes run in parallel
   against the same project.
 - **Clients return raw responses.** The framework layer never asserts; each test decides what it

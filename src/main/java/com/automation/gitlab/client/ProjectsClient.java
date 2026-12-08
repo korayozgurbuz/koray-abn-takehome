@@ -4,11 +4,13 @@ import com.automation.gitlab.constants.Endpoints;
 import com.automation.gitlab.model.response.Project;
 import com.automation.gitlab.model.response.User;
 
+import java.time.Duration;
 import java.util.Map;
 
 import static io.restassured.RestAssured.given;
+import static org.awaitility.Awaitility.await;
 
-/** Project and user endpoints used to set up and tear down the test sandbox. Retried on 429. */
+/** Project and user endpoints used to set up and tear down the test project. Retried on 429. */
 public class ProjectsClient {
 
     /** Creates a private project in the token owner's namespace. */
@@ -25,21 +27,12 @@ public class ProjectsClient {
      * has been seen to answer "404 Project Not Found" (likely replication lag).
      */
     public void awaitReadable(long projectId) {
-        for (int attempt = 0; attempt < 20; attempt++) {
-            int status = RateLimitRetry.send(() -> given(RequestSpecs.authenticated())
-                    .pathParam("projectId", projectId)
-                    .get(Endpoints.PROJECT)).statusCode();
-            if (status == 200) {
-                return;
-            }
-            try {
-                Thread.sleep(500);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
-        }
-        throw new IllegalStateException("Project " + projectId + " was not readable 10 s after creation");
+        await("project " + projectId + " to be readable after creation")
+                .atMost(Duration.ofSeconds(90)) // also covers a 429 wait inside RateLimitRetry
+                .pollInterval(Duration.ofMillis(500))
+                .until(() -> RateLimitRetry.send(() -> given(RequestSpecs.authenticated())
+                        .pathParam("projectId", projectId)
+                        .get(Endpoints.PROJECT)).statusCode() == 200);
     }
 
     /** Deletes the project; GitLab answers 202 because deletion is asynchronous. */

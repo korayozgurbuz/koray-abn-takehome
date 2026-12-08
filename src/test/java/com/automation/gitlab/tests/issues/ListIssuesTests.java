@@ -23,7 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Tests for {@code GET /projects/:id/issues}: filters, search, sorting and pagination.
  *
  * <p>Every test tags its issues with a unique label and filters on it, so results are not
- * affected by issues created by other tests in the same sandbox project.
+ * affected by issues created by other tests in the same test project.
  */
 public class ListIssuesTests extends BaseApiTest {
 

@@ -21,6 +21,7 @@
         <assertj.version>3.26.3</assertj.version>
         <allure.version>2.29.0</allure.version>
         <slf4j.version>2.0.16</slf4j.version>
+        <awaitility.version>4.4.0</awaitility.version>
         <!-- Timestamp in each report's file name, test-reports/Test Results <timestamp>.html (UTC) -->
         <maven.build.timestamp.format>yyyy-MM-dd_HH-mm-ss</maven.build.timestamp.format>
     </properties>
@@ -46,6 +47,11 @@
             <groupId>io.qameta.allure</groupId>
             <artifactId>allure-rest-assured</artifactId>
             <version>${allure.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.awaitility</groupId>
+            <artifactId>awaitility</artifactId>
+            <version>${awaitility.version}</version>
         </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>

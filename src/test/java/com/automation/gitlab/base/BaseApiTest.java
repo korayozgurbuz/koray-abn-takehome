@@ -14,7 +14,7 @@ import org.testng.annotations.BeforeSuite;
 /**
  * Parent of every test class.
  *
- * <p>Once per run it creates a private sandbox project, so tests never touch real data and
+ * <p>Once per run it creates a private test project, so tests never touch real data and
  * every run starts from an empty issue tracker. After the suite the project (and all issues in
  * it) is scheduled for deletion. Tests that list issues isolate themselves with a unique label.
  */
@@ -22,16 +22,16 @@ public abstract class BaseApiTest {
 
     private static final ProjectsClient PROJECTS = new ProjectsClient();
 
-    private static Project sandbox;
+    private static Project testProject;
     private static User currentUser;
 
     protected IssuesClient issues;
 
     @BeforeSuite(alwaysRun = true)
-    public void createSandboxProject() {
+    public void createTestProject() {
         currentUser = PROJECTS.currentUser();
-        sandbox = PROJECTS.createPrivateProject("issues-api-tests-" + TestData.uniqueSuffix());
-        PROJECTS.awaitReadable(sandbox.id());
+        testProject = PROJECTS.createPrivateProject("issues-api-tests-" + TestData.uniqueSuffix());
+        PROJECTS.awaitReadable(testProject.id());
     }
 
     /** Built here rather than in a field initialiser so a missing token fails the suite setup, not class loading. */
@@ -41,19 +41,19 @@ public abstract class BaseApiTest {
     }
 
     @AfterSuite(alwaysRun = true)
-    public void deleteSandboxProject() {
-        if (sandbox != null) {
-            PROJECTS.deleteProject(sandbox.id());
+    public void deleteTestProject() {
+        if (testProject != null) {
+            PROJECTS.deleteProject(testProject.id());
         }
     }
 
     protected long projectId() {
-        return sandbox.id();
+        return testProject.id();
     }
 
     /** Project path ({@code namespace/project}), an alternative to the numeric ID. */
     protected String projectPath() {
-        return sandbox.pathWithNamespace();
+        return testProject.pathWithNamespace();
     }
 
     protected User currentUser() {

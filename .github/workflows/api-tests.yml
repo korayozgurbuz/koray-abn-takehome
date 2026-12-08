@@ -13,7 +13,7 @@ permissions:
 
 concurrency:
   group: api-tests-${{ github.ref }}
-  cancel-in-progress: false # a cancelled run would skip @AfterSuite and leave its sandbox project behind
+  cancel-in-progress: false # a cancelled run would skip @AfterSuite and leave its test project behind
 
 jobs:
   test:
