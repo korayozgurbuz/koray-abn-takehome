@@ -27,8 +27,8 @@ public class CreateIssueTests extends BaseApiTest {
     /**
      * Given only the mandatory {@code title}
      * When the issue is created
-     * Then the API returns 201 with an open issue authored by the token owner, and every optional
-     * field takes its documented default.
+     * Then the API returns 201 with an open issue authored by the token owner, and the optional
+     * fields left out are empty or at their defaults.
      */
     @Test(description = "Create an issue with only the required title")
     public void createIssueWithOnlyTitle() {

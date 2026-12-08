@@ -72,7 +72,7 @@ hours.
 
 ### 2. Run
 
-Java 17 must be the active JDK (`java -version` shows 17); newer JDKs are not supported.
+Requires Java 17 or newer (`java -version`); the code is compiled for Java 17.
 
 The token is read from the `GITLAB_TOKEN` environment variable. It is never stored in the
 repository.
