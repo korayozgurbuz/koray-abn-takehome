@@ -142,6 +142,7 @@ public class ListIssuesTests extends BaseApiTest {
         assertThat(page1.header("X-Total")).isEqualTo("3");
         assertThat(page1.header("Link")).contains("rel=\"next\"");
 
+        assertThat(page2.statusCode()).isEqualTo(200);
         assertThat(page2.as(Issue[].class)).hasSize(1);
         assertThat(page2.header("X-Next-Page")).isEmpty();
     }

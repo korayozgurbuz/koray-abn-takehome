@@ -60,6 +60,7 @@ public class AuthenticationTests extends BaseApiTest {
         assertThat(anonymous.list(projectId(), Map.of()).statusCode()).isEqualTo(404);
         assertThat(anonymous.update(projectId(), issue.iid(), change).statusCode()).isEqualTo(401);
         assertThat(anonymous.delete(projectId(), issue.iid()).statusCode()).isEqualTo(401);
+        assertThat(anonymous.get(Long.MAX_VALUE, 1).statusCode()).isEqualTo(404);
         assertThat(anonymous.update(Long.MAX_VALUE, 1, change).statusCode()).isEqualTo(401);
         assertThat(issues.get(projectId(), issue.iid()).as(Issue.class).title()).isEqualTo(issue.title());
     }

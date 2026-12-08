@@ -179,7 +179,7 @@ public class CreateIssueTests extends BaseApiTest {
     public void storeUnusualTitlesVerbatim(String scenario, String title) {
         Issue created = createIssue(IssueRequest.builder().title(title).build());
 
-        Issue fetched = issues.get(projectId(), created.iid()).as(Issue.class);
+        Issue fetched = issues.get(projectId(), created.iid()).then().statusCode(200).extract().as(Issue.class);
 
         assertThat(fetched.title()).as(scenario).isEqualTo(title);
     }
